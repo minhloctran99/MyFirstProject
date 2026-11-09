@@ -4,6 +4,9 @@ public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 5f;
     [SerializeField] private Animator animator;
+
+    [SerializeField] private PathWalkability pathWalkability;
+    private Vector2 actualMovement;
     private Rigidbody2D rb;
     private Vector2 direction;
 
@@ -49,18 +52,26 @@ public class PlayerMovement : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
 
 
-            if (animator == null)
-                animator = GetComponent<Animator>();
+        if (animator == null)
+            animator = GetComponent<Animator>();
 
-            if (animator == null)
-                animator = GetComponentInChildren<Animator>();
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
     }
 
     void FixedUpdate()
     {
+        actualMovement = Vector2.zero;
+        if (pathWalkability == null) return;
+
         Vector2 targetPosition =
         rb.position + (moveSpeed * Time.fixedDeltaTime * direction);
 
-        rb.MovePosition(targetPosition);
+        // rb.MovePosition(targetPosition);
+        if (pathWalkability.CanMoveTo(targetPosition))
+        {
+            rb.MovePosition(targetPosition);
+            actualMovement = direction;
+        }
     }
 }

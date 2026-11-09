@@ -132,7 +132,7 @@ public class PlayerInventory : MonoBehaviour
 
     public void UseLargeHealthPotion(PlayerHealth playerHealth)
     {
-        const int largePotionId = 5;
+        const int largePotionId = 2;
         bool removed = RemoveItem(largePotionId, 1);
         if (!removed) return;
 
