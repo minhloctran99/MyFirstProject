@@ -38,6 +38,7 @@ public class EnemyHealth : MonoBehaviour
     {
         enemySpawner = spawner;
     }
+    
     public void TakeDamage(int damage, Vector2 attackerPosition)
     {
         if (isDead || damage <= 0)
