@@ -1,105 +1,121 @@
-[README.md](https://github.com/user-attachments/files/35758713/README.md)
 # 🌲 Forest Ranger
 
-Game hành động 2D nhìn từ trên xuống, làm bằng **Unity 6** (URP 2D). Người chơi vào vai một kiểm lâm trong khu rừng: di chuyển trên đường mòn, đánh quái, nhặt vàng và bình máu, qua màn, lưu/tải game và đưa điểm số lên bảng xếp hạng online.
+**Forest Ranger** là tựa game hành động 2D góc nhìn từ trên xuống (top-down) được phát triển bằng **Unity 6 (URP 2D)**. Người chơi sẽ hóa thân thành một người kiểm lâm bảo vệ khu rừng: di chuyển theo các đường mòn, chiến đấu cận chiến với quái vật, thu thập tiền xu và bình máu, vượt qua các màn chơi, lưu/tải tiến trình và ghi danh lên bảng xếp hạng trực tuyến.
 
-> Repo: `MyFirstProject` · Tên sản phẩm trong Unity: **Forest Ranger** · Nhóm phát triển: **D2DStudio**
+## 📑 Mục lục
 
----
+- [Tính năng nổi bật](#-tính-năng-nổi-bật)
+- [Điều khiển](#-điều-khiển)
+- [Cơ chế & Luật chơi](#-cơ-chế--luật-chơi)
+- [Tải & Chơi game (Releases)](#-tải--chơi-game-releases)
+- [Yêu cầu hệ thống (Dành cho lập trình viên)](#-yêu-cầu-hệ-thống-dành-cho-lập-trình-viên)
+- [Cài đặt & Chạy từ mã nguồn](#-cài-đặt--chạy-từ-mã-nguồn)
+- [Bảng xếp hạng (REST API)](#-bảng-xếp-hạng-rest-api)
+- [Cấu trúc thư mục](#-cấu-trúc-thư-mục)
+- [Các script chính](#-các-script-chính)
+- [Tài nguyên bên thứ ba](#-tài-nguyên-bên-thứ-ba)
+- [Tác giả](#-tác-giả)
 
-## Mục lục
+## ✨ Tính năng nổi bật
 
-- [Tính năng](#tính-năng)
-- [Điều khiển](#điều-khiển)
-- [Luật chơi](#luật-chơi)
-- [Yêu cầu](#yêu-cầu)
-- [Cài đặt và chạy](#cài-đặt-và-chạy)
-- [Bảng xếp hạng (REST API)](#bảng-xếp-hạng-rest-api)
-- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
-- [Các script chính](#các-script-chính)
-- [Tài nguyên bên thứ ba](#tài-nguyên-bên-thứ-ba)
+- **Hệ thống màn chơi:** Gồm 3 scene chính — **Main Menu** (`MainMenuScene`), **Màn 1** (`GameScene`), và **Màn 2** (`Level2Scene`). Người chơi chạm vào cổng thoát (`LevelExit`) để chuyển màn.
+- **Bản đồ & Di chuyển:** Xây dựng trên **Tilemap**, giới hạn di chuyển theo các ô đường mòn (`PathWalkability`) kết hợp camera tự động bám theo nhân vật.
+- **Chiến đấu cận chiến:** Tấn công diện rộng xung quanh nhân vật kèm hiệu ứng đẩy lùi (*knockback*) khi kẻ địch trúng đòn.
+- **AI Kẻ địch đa dạng:** 3 loại quái vật (*Normal, Fast, Tank*) với máy trạng thái gồm `Idle`, `Patrol`, `Chase`, `Attack` và cơ chế tự hồi sinh sau khi bị tiêu diệt.
+- **Túi đồ & Vật phẩm:** Hệ thống **Inventory** chứa tối đa 5 loại vật phẩm, hỗ trợ bình máu (nhỏ/lớn) và 3 loại tiền xu (Đồng/Bạc/Vàng).
+- **Lưu & Tải game:** Lưu tiến trình ra file JSON, tích hợp sẵn nút **Continue** và **Delete Save** ngay tại Menu chính.
+- **UI & Quản lý phiên chơi:** Hỗ trợ tạm dừng (Pause), màn hình Game Over và lưu **High Score** trong phiên chơi.
+- **Bảng xếp hạng Online:** Tự động gửi điểm khi Game Over và hiển thị **Top 5** người chơi cao điểm nhất thông qua REST API.
 
----
-
-## Tính năng
-
-- 3 scene: **Main Menu**, **Màn 1** (`GameScene`), **Màn 2** (`Level2Scene`); chạm cổng thoát (`LevelExit`) để sang màn tiếp theo.
-- Di chuyển trên bản đồ **Tilemap**, chỉ đi được trên ô đường mòn (`PathWalkability`), camera bám theo người chơi.
-- Chiến đấu cận chiến: đánh vòng tròn quanh người chơi, kẻ địch bị đẩy lùi (knockback) khi trúng đòn.
-- 3 loại kẻ địch (Normal, Fast, Tank) với AI nhiều trạng thái: Idle, Patrol, Chase, Attack. Kẻ địch tự hồi sinh sau khi bị hạ.
-- Hệ thống **inventory** (tối đa 5 loại vật phẩm), bình máu nhỏ và lớn, đồng xu Đồng/Bạc/Vàng.
-- **Lưu / Tải game** ra file JSON, có nút Continue và Delete Save ở menu chính.
-- **Tạm dừng** game, màn hình Game Over, **High Score** trong phiên chơi.
-- **Bảng xếp hạng online**: gửi điểm khi Game Over và hiển thị top 5 qua REST API.
-
-## Điều khiển
+## 🎮 Điều khiển
 
 | Phím | Chức năng |
 | --- | --- |
-| `W` `A` `S` `D` hoặc phím mũi tên | Di chuyển |
-| `Space` | Tấn công |
-| `H` | Dùng bình máu nhỏ (+25 HP) |
-| `J` | Dùng bình máu lớn (+50 HP) |
-| `Esc` | Tạm dừng / tiếp tục |
-| `P` | Cộng 10 điểm (phím thử nghiệm khi phát triển) |
+| `W` `A` `S` `D` hoặc `↑` `↓` `←` `→` | Di chuyển nhân vật |
+| `Space` | Tấn công cận chiến |
+| `H` | Dùng bình máu nhỏ (`+25 HP`) |
+| `J` | Dùng bình máu lớn (`+50 HP`) |
+| `Esc` | Tạm dừng / Tiếp tục game |
+| `P` | *(Debug)* Cộng nhanh 10 điểm để thử nghiệm |
 
-## Luật chơi
+## ⚔️ Cơ chế & Luật chơi
 
-**Người chơi**
+### Người chơi
 
-- Máu tối đa 100. Hết máu là Game Over.
-- Đòn đánh gây 20 sát thương, hồi chiêu 0,5 giây, tầm đánh 1 đơn vị.
-- Máu, điểm, vàng và vật phẩm được giữ nguyên khi chuyển màn (`GameSession`).
+- **Máu tối đa:** 100 HP (về 0 sẽ Game Over).
+- **Tấn công:** Gây **20 sát thương**, hồi chiêu **0.5 giây**, tầm đánh **1 đơn vị**.
+- **Chuyển màn:** Máu, điểm số, tiền xu và vật phẩm trong túi đồ được giữ nguyên xuyên suốt các màn chơi thông qua `GameSession`.
 
-**Kẻ địch** (mỗi con có 50 máu, bị hạ sau 3 đòn)
+### Kẻ địch
 
-| Loại | Tốc độ | Sát thương | Hồi chiêu | Điểm thưởng |
+Tất cả kẻ địch đều có **50 HP** (bị hạ sau 3 đòn đánh):
+
+| Loại kẻ địch | Tốc độ | Sát thương | Hồi chiêu | Điểm thưởng |
 | --- | --- | --- | --- | --- |
-| Normal | 2 | 10 | 1 giây | 100 |
-| Fast | 4 | 5 | 0,7 giây | 150 |
-| Tank | 2 | 25 | 2 giây | 300 |
+| **Normal** | 2 | 10 | 1.0 giây | 100 |
+| **Fast** | 4 | 5 | 0.7 giây | 150 |
+| **Tank** | 2 | 25 | 2.0 giây | 300 |
 
-**Đồng xu**
+### Tiền xu & Túi đồ
 
-| Loại | Điểm |
-| --- | --- |
-| Bronze Coin | 1 |
-| Silver Coin | 5 |
-| Gold Coin | 10 |
+- **Giá trị xu:** Bronze Coin (`1 điểm`) · Silver Coin (`5 điểm`) · Gold Coin (`10 điểm`).
+- **Inventory:** Chứa tối đa **5 loại** vật phẩm khác nhau. Nhặt vật phẩm đã có sẽ tự động cộng dồn số lượng; khi đầy 5 ô sẽ không thể nhặt thêm loại mới.
 
-**Inventory**: tối đa 5 loại vật phẩm khác nhau. Nhặt thêm vật phẩm đã có thì cộng dồn số lượng; hết chỗ thì không nhặt được loại mới.
+## 📦 Tải & Chơi game (Releases)
 
-## Yêu cầu
+Nếu bạn chỉ muốn chơi game ngay mà không cần cài đặt Unity:
 
-- **Unity Editor `6000.3.26f1`** (Unity 6.3), cài qua [Unity Hub](https://unity.com/download).
-- Các package chính (tự cài khi mở project): Universal Render Pipeline 17.3.0, 2D Feature Set 2.0.2, Input System 1.20.0, TextMeshPro (uGUI 2.0.0).
-- (Tuỳ chọn) Một **backend REST API** chạy ở `http://localhost:9999` để dùng bảng xếp hạng. Backend **không nằm trong repo này**.
+1. Truy cập trang **[Releases](https://github.com/minhloctran99/MyFirstProject/releases)** của repository.
+2. Ở phiên bản mới nhất, tải về file nén `.zip` phù hợp với hệ điều hành của bạn (ví dụ: `ForestRanger-Windows.zip`).
+3. Giải nén toàn bộ thư mục ra máy tính *(không chạy trực tiếp bên trong file `.zip`)*.
+4. Mở file **`Forest Ranger.exe`** để bắt đầu chơi.
 
-## Cài đặt và chạy
+> [!NOTE]
+> Nếu Windows Defender SmartScreen hiện cảnh báo khi mở lần đầu (do file chưa ký chứng chỉ số), hãy nhấn **More info** → **Run anyway** để chạy game.
+
+## 💻 Yêu cầu hệ thống (Dành cho lập trình viên)
+
+- **Unity Editor:** Phiên bản **`6000.3.26f1`** (Unity 6.3), cài đặt qua [Unity Hub](https://unity.com/download).
+- **Packages chính** *(tự động cài đặt khi mở project)*:
+  - Universal Render Pipeline `17.3.0`
+  - 2D Feature Set `2.0.2`
+  - Input System `1.20.0`
+  - TextMeshPro (`uGUI 2.0.0`)
+- **Backend *(Tùy chọn)*:** Một server REST API chạy tại `http://localhost:9999` để sử dụng tính năng bảng xếp hạng. *(Mã nguồn backend không nằm trong repository này).*
+
+## 🚀 Cài đặt & Chạy từ mã nguồn
+
+### 1. Clone repository
 
 ```bash
 git clone https://github.com/minhloctran99/MyFirstProject.git
 ```
 
-1. Mở **Unity Hub** → **Add** → chọn thư mục `MyFirstProject`.
-2. Mở bằng đúng phiên bản `6000.3.26f1`. Lần đầu Unity sẽ import asset và tải package nên mất vài phút.
-3. Mở scene `Assets/Scenes/MainMenuScene.unity`.
-4. Nhấn **Play** để chơi thử.
+### 2. Mở trong Unity
 
-**Build game**: vào **File → Build Profiles**, các scene đã được xếp sẵn theo thứ tự `MainMenuScene` → `GameScene` → `Level2Scene`, chọn nền tảng rồi nhấn **Build**.
+1. Mở **Unity Hub** → chọn **Add** → trỏ đến thư mục `MyFirstProject`.
+2. Mở dự án bằng đúng phiên bản **`6000.3.26f1`** *(lần đầu mở sẽ mất vài phút để Unity import asset và tải package)*.
+3. Trong cửa sổ Project, mở scene `Assets/Scenes/MainMenuScene.unity`.
+4. Nhấn nút **Play** để bắt đầu trải nghiệm.
 
-**Nơi lưu game**: file `Savegame.json` nằm trong `Application.persistentDataPath` của máy đang chạy. Lưu ý: file save cũng lưu tên scene, nên cần đúng tên scene đã khai báo trong Build Settings.
+### 3. Build game
 
-## Bảng xếp hạng (REST API)
+Vào **File → Build Profiles**. Các scene đã được cấu hình sẵn theo đúng thứ tự:
+`MainMenuScene` → `GameScene` → `Level2Scene`. Chọn nền tảng đích và nhấn **Build**.
 
-Game giao tiếp với backend qua `NetworkManager` (địa chỉ gốc mặc định `http://localhost:9999/api`, đổi được trong Inspector ở trường `Api Base Url`).
+> [!NOTE]
+> **Vị trí file lưu game:** File `Savegame.json` được lưu tại `Application.persistentDataPath` trên máy tính của bạn. Vì file save có lưu tên scene hiện tại, hãy đảm bảo không đổi tên các scene đã khai báo trong Build Settings.
+
+## 🌐 Bảng xếp hạng (REST API)
+
+Game giao tiếp với server thông qua `NetworkManager`. Địa chỉ gốc mặc định là `http://localhost:9999/api` (có thể thay đổi trong Inspector tại trường `Api Base Url`).
 
 | Method | Endpoint | Mô tả |
 | --- | --- | --- |
-| `POST` | `/api/scores` | Gửi điểm khi Game Over |
-| `GET` | `/api/leaderboard` | Lấy bảng xếp hạng (game hiển thị top 5) |
+| `POST` | `/api/scores` | Gửi điểm số lên server khi Game Over |
+| `GET` | `/api/leaderboard` | Lấy danh sách điểm cao (game hiển thị Top 5) |
 
-**Gửi điểm**
+**Request gửi điểm (`POST /api/scores`):**
 
 ```json
 {
@@ -108,7 +124,7 @@ Game giao tiếp với backend qua `NetworkManager` (địa chỉ gốc mặc đ
 }
 ```
 
-**Phản hồi mong đợi của `GET /api/leaderboard`**
+**Response mong đợi (`GET /api/leaderboard`):**
 
 ```json
 {
@@ -118,54 +134,53 @@ Game giao tiếp với backend qua `NetworkManager` (địa chỉ gốc mặc đ
 }
 ```
 
-Ghi chú:
+> [!TIP]
+> - Tên người chơi gửi lên API được lấy theo **tên của GameObject Player** trong scene.
+> - Nếu không chạy backend, game vẫn hoạt động hoàn toàn bình thường; khu vực bảng xếp hạng chỉ hiển thị thông báo `Unable to load leaderboard.`
+> - Bạn có thể dùng collection trong thư mục [`postman/`](postman) để kiểm thử nhanh 2 endpoint trên.
 
-- Tên người chơi gửi lên backend là **tên của GameObject Player** trong scene.
-- Nếu backend không chạy, game vẫn chơi bình thường; bảng xếp hạng chỉ hiện thông báo `Unable to load leaderboard.`
-- Thư mục [`postman/`](postman) chứa collection Postman để thử nhanh hai endpoint trên.
-
-## Cấu trúc thư mục
+## 📁 Cấu trúc thư mục
 
 ```text
-MyFirstProject
-├── Assets
-│   ├── Animations/Player/Clips   # Animation clip của người chơi
-│   ├── Palettes/Forest           # Tile Palette
-│   ├── Prefabs                   # NormalEnemy, FastEnemy, TankEnemy, LeaderboardRow
-│   ├── Scenes                    # MainMenuScene, GameScene, Level2Scene
-│   ├── Scripts                   # Toàn bộ mã nguồn C#
-│   │   ├── Camera                # CameraFollow
-│   │   ├── data                  # Model và UI bảng xếp hạng
-│   │   ├── map                   # PathWalkability
-│   │   └── network               # NetworkManager (REST API)
-│   ├── Settings                  # Cấu hình URP 2D
-│   ├── Sprites                   # Player, Enemy, Environment, Potion, Icon
-│   ├── Tiles/Forest              # Tile của bản đồ rừng
+MyFirstProject/
+├── Assets/
+│   ├── Animations/Player/Clips/   # Animation clips của nhân vật
+│   ├── Palettes/Forest/           # Tile Palette bản đồ rừng
+│   ├── Prefabs/                   # NormalEnemy, FastEnemy, TankEnemy, LeaderboardRow
+│   ├── Scenes/                    # MainMenuScene, GameScene, Level2Scene
+│   ├── Scripts/                   # Toàn bộ mã nguồn C#
+│   │   ├── Camera/                # CameraFollow
+│   │   ├── data/                  # Model dữ liệu & UI bảng xếp hạng
+│   │   ├── map/                   # PathWalkability
+│   │   └── network/               # NetworkManager (REST API)
+│   ├── Settings/                  # Cấu hình URP 2D
+│   ├── Sprites/                   # Player, Enemy, Environment, Potion, Icon
+│   ├── Tiles/Forest/              # Tile của bản đồ rừng
 │   └── InputSystem_Actions.inputactions
-├── Packages                      # manifest.json
-├── ProjectSettings               # Cấu hình Unity
-└── postman                       # Collection Postman cho API
+├── Packages/                      # manifest.json
+├── ProjectSettings/               # Cấu hình dự án Unity
+└── postman/                       # Collection Postman cho REST API
 ```
 
-## Các script chính
+## 🧩 Các script chính
 
-| Nhóm | Script | Vai trò |
+| Nhóm | Script | Vai trò chính |
 | --- | --- | --- |
-| Người chơi | `PlayerMovement`, `PlayerCombat`, `PlayerHealth`, `PlayerInventory`, `PlayerItemUse`, `PlayerInteraction` | Di chuyển, tấn công, máu, túi đồ, dùng bình máu, nhặt đồ và xu |
-| Kẻ địch | `EnemyAI`, `Enemy Movement`, `EnemyCombat`, `EnemyHealth`, `EnemySpawner` | AI, di chuyển, gây sát thương, nhận sát thương, hồi sinh |
-| Điều phối game | `GameManager`, `GameSession`, `PersistentGameManager`, `GameScore`, `LevelExit` | Pause, Game Over, giữ dữ liệu qua các màn, điểm số, qua màn |
-| Lưu trữ | `SaveSystem`, `SaveLoadUI`, `SaveData`, `WorldItemManager` | Ghi/đọc `Savegame.json`, khôi phục vật phẩm trên bản đồ |
-| Mạng | `NetworkManager`, `LeaderboardUI` | Gọi REST API, hiển thị bảng xếp hạng |
-| Giao diện | `MainMenu`, `HealthBarUI`, `ScoreUI`, `CoinCounterUI`, `InventoryUI`, `HighScoreUI` | Menu và HUD |
+| **Người chơi** | `PlayerMovement`, `PlayerCombat`, `PlayerHealth`, `PlayerInventory`, `PlayerItemUse`, `PlayerInteraction` | Di chuyển, tấn công, quản lý máu, túi đồ, dùng bình máu, nhặt xu/vật phẩm |
+| **Kẻ địch** | `EnemyAI`, `Enemy Movement`, `EnemyCombat`, `EnemyHealth`, `EnemySpawner` | AI đa trạng thái, di chuyển, gây/nhận sát thương, hồi sinh |
+| **Điều phối** | `GameManager`, `GameSession`, `PersistentGameManager`, `GameScore`, `LevelExit` | Pause, Game Over, giữ dữ liệu qua màn, tính điểm, chuyển màn |
+| **Lưu trữ** | `SaveSystem`, `SaveLoadUI`, `SaveData`, `WorldItemManager` | Đọc/ghi `Savegame.json`, khôi phục trạng thái vật phẩm trên bản đồ |
+| **Mạng** | `NetworkManager`, `LeaderboardUI` | Giao tiếp REST API, hiển thị bảng xếp hạng |
+| **Giao diện** | `MainMenu`, `HealthBarUI`, `ScoreUI`, `CoinCounterUI`, `InventoryUI`, `HighScoreUI` | Hệ thống Menu và HUD trong game |
 
-## Tài nguyên bên thứ ba
+## 🎨 Tài nguyên bên thứ ba
 
-Project dùng một số asset có sẵn, vui lòng xem điều khoản sử dụng của từng gói trước khi phát hành:
+Dự án có sử dụng một số asset từ bên thứ ba (vui lòng kiểm tra giấy phép tương ứng trước khi phát hành thương mại):
 
-- **2D Medieval Weapon Pack** (`Assets/FlexUnit/2DMedievalWeaponPack`), xem thêm `Readme.pdf` trong thư mục.
+- **2D Medieval Weapon Pack** (`Assets/FlexUnit/2DMedievalWeaponPack`) — xem chi tiết tại `Readme.pdf` trong thư mục.
 - **Free General RPG Icons** (`Assets/Pegasus Studios`).
-- **TextMesh Pro** (font Liberation Sans, giấy phép OFL).
+- **TextMesh Pro** — sử dụng font Liberation Sans (giấy phép OFL).
 
-## Tác giả
+## 👤 Tác giả
 
-Phát triển bởi **minhloctran99** (D2DStudio).
+Phát triển bởi **minhloctran99** — Nhóm **D2DStudio**.
